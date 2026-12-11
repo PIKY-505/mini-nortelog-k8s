@@ -17,24 +17,22 @@ Los servicios de NorteLog, una empresa ficticia de logística, desplegados en un
 ### Exterior: Windows, WSL y los contenedores de k3d
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph WIN["Windows 11"]
     NAV["Navegador<br/>*.nortelog.localhost:8080"]
   end
-  subgraph WSL["WSL2: Ubuntu"]
-    DOCKER["Docker (Docker Desktop)"]
-    subgraph K3D["Clúster k3d mini-nortelog (contenedores Docker)"]
-      LB["k3d-mini-nortelog-serverlb<br/>loadbalancer 8080 a 80"]
-      S0["server-0<br/>control-plane"]
-      A0["agent-0"]
-      A1["agent-1"]
+  subgraph WSL["WSL2: Ubuntu, con Docker de Docker Desktop"]
+    subgraph K3D["Clúster k3d mini-nortelog: cada nodo es un contenedor Docker"]
+      LB["k3d-mini-nortelog-serverlb<br/>loadbalancer, 8080 a 80"]
+      S0["k3d-mini-nortelog-server-0<br/>control-plane"]
+      A0["k3d-mini-nortelog-agent-0"]
+      A1["k3d-mini-nortelog-agent-1"]
     end
   end
-  NAV -- "localhost:8080<br/>reenviado por WSL" --> LB
-  LB -- "puerto 80 (Traefik)" --> S0
-  LB --> A0
-  LB --> A1
-  DOCKER -. ejecuta .-> K3D
+  NAV -- "localhost:8080, reenviado por WSL" --> LB
+  LB -- "puerto 80: Traefik" --> S0
+  LB -- "puerto 80" --> A0
+  LB -- "puerto 80" --> A1
 ```
 
 ### Interior del clúster: namespace mini-nortelog
