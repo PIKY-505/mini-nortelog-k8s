@@ -9,4 +9,7 @@ resources:
   - web/service.yaml
   - envios/deployment.yaml
   - envios/service.yaml
+  - postgres/pvc.yaml
+  - postgres/deployment.yaml
+  - postgres/service.yaml
   - ingress.yaml
