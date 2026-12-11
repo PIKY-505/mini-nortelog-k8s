@@ -1,0 +1,43 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adminer
+  labels:
+    app: adminer
+    part-of: mini-nortelog
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: adminer
+  template:
+    metadata:
+      labels:
+        app: adminer
+        part-of: mini-nortelog
+    spec:
+      containers:
+        - name: adminer
+          image: adminer:5.4.1
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # Se conecta a PostgreSQL por el nombre del Service, no por IP
+            - name: ADMINER_DEFAULT_SERVER
+              value: postgres
+            - name: ADMINER_DESIGN
+              value: pepa-linha
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
