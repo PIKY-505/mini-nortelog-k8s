@@ -1,0 +1,23 @@
+---
+# Definición del clúster mini-nortelog para k3d.
+# Se crea con: k3d cluster create --config k3d/cluster.yaml
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: mini-nortelog
+servers: 1
+agents: 2
+# Versión de K3s fijada para que el clúster sea siempre igual.
+image: rancher/k3s:v1.36.7-k3s1
+ports:
+  # Puerto 8080 del equipo al puerto 80 del loadbalancer de k3d (Traefik).
+  - port: 8080:80
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true
+    timeout: "180s"
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true
