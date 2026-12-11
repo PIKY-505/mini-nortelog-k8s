@@ -2,10 +2,10 @@ CLUSTER   := mini-nortelog
 NAMESPACE := mini-nortelog
 ENV_FILE  ?= .env
 # Servicios publicados en el Ingress: http://<host>.nortelog.localhost:8080
-HOSTS     := web envios
+HOSTS     := web envios adminer
 PORT      := 8080
 # Imágenes con versión fija, para importarlas al clúster con make images
-IMAGES    := nginx:1.29.3-alpine traefik/whoami:v1.11.0 postgres:17.7-alpine
+IMAGES    := nginx:1.29.3-alpine traefik/whoami:v1.11.0 postgres:17.7-alpine adminer:5.4.1
 
 .DEFAULT_GOAL := help
 .PHONY: help cluster secret deploy test images stop start destroy

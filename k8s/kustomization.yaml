@@ -12,4 +12,6 @@ resources:
   - postgres/pvc.yaml
   - postgres/deployment.yaml
   - postgres/service.yaml
+  - adminer/deployment.yaml
+  - adminer/service.yaml
   - ingress.yaml
