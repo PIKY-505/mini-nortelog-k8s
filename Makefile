@@ -2,7 +2,7 @@ CLUSTER   := mini-nortelog
 NAMESPACE := mini-nortelog
 ENV_FILE  ?= .env
 # Servicios publicados en el Ingress: http://<host>.nortelog.localhost:8080
-HOSTS     :=
+HOSTS     := web
 PORT      := 8080
 
 .DEFAULT_GOAL := help

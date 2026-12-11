@@ -1,0 +1,21 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nortelog
+  labels:
+    app: nortelog
+    part-of: mini-nortelog
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: web.nortelog.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http
