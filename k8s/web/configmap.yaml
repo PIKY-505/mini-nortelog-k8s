@@ -1,0 +1,56 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-html
+  labels:
+    app: web
+    part-of: mini-nortelog
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>NorteLog | Logística del norte</title>
+      <style>
+        body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #1d2a33; background: #f4f6f8; }
+        header { background: #0b3d5c; color: #fff; padding: 48px 24px; text-align: center; }
+        header h1 { margin: 0; font-size: 2.6rem; letter-spacing: 1px; }
+        header p { margin: 8px 0 0; font-size: 1.1rem; opacity: .85; }
+        main { max-width: 860px; margin: 32px auto; padding: 0 24px; }
+        .servicios { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+        .servicio { background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+        .servicio h2 { margin: 0 0 8px; font-size: 1.1rem; color: #0b3d5c; }
+        a { color: #0b6fa4; }
+        footer { text-align: center; color: #5b6b75; font-size: .9rem; padding: 24px; }
+      </style>
+    </head>
+    <body>
+      <header>
+        <h1>NorteLog</h1>
+        <p>Transporte y almacenaje en el norte de la península</p>
+      </header>
+      <main>
+        <div class="servicios">
+          <div class="servicio">
+            <h2>Seguimiento de envíos</h2>
+            <p>Consulta el estado de tus paquetes en
+              <a href="http://envios.nortelog.localhost:8080">envios.nortelog.localhost</a>.</p>
+          </div>
+          <div class="servicio">
+            <h2>Almacenes</h2>
+            <p>Tres centros logísticos conectados con una única base de datos de envíos.</p>
+          </div>
+          <div class="servicio">
+            <h2>Flota</h2>
+            <p>Reparto diario con rutas planificadas y entrega en 24 horas.</p>
+          </div>
+        </div>
+      </main>
+      <footer>
+        <p>NorteLog es una empresa ficticia. Proyecto formativo de Adrián Piqueras Roldán, 11 de diciembre de 2026.</p>
+      </footer>
+    </body>
+    </html>
