@@ -62,6 +62,11 @@ jobs:
       - name: Crear el clúster
         run: make cluster
 
+      # Los nodos de k3d no descargan de Docker Hub: lo hace el Docker del
+      # ejecutor y las importa, lo que evita fallos y límites de descarga.
+      - name: Importar las imágenes al clúster
+        run: make images
+
       - name: Crear el Secret desde .env.example
         run: make secret ENV_FILE=.env.example
 
