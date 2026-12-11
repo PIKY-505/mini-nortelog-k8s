@@ -29,8 +29,9 @@ jobs:
 
       - name: yamllint
         run: |
-          pipx install --force "yamllint==${YAMLLINT_VERSION}"
-          yamllint --strict .
+          python3 -m venv /tmp/yamllint
+          /tmp/yamllint/bin/pip install --quiet "yamllint==${YAMLLINT_VERSION}"
+          /tmp/yamllint/bin/yamllint --strict .
 
       - name: kubeconform
         run: |
