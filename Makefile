@@ -2,11 +2,13 @@ CLUSTER   := mini-nortelog
 NAMESPACE := mini-nortelog
 ENV_FILE  ?= .env
 # Servicios publicados en el Ingress: http://<host>.nortelog.localhost:8080
-HOSTS     := web
+HOSTS     := web envios
 PORT      := 8080
+# Imágenes con versión fija, para importarlas al clúster con make images
+IMAGES    := nginx:1.29.3-alpine traefik/whoami:v1.11.0
 
 .DEFAULT_GOAL := help
-.PHONY: help cluster secret deploy test stop start destroy
+.PHONY: help cluster secret deploy test images stop start destroy
 
 help: ## Muestra los objetivos disponibles
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -36,6 +38,10 @@ test: ## Comprueba que las URLs responden
 	    --retry-all-errors --fail "$$url") || { echo "FALLA $$url"; exit 1; }; \
 	  echo "OK    $$url ($$code)"; \
 	done
+
+images: ## Descarga las imágenes y las importa al clúster
+	for i in $(IMAGES); do docker pull --quiet $$i || exit 1; done
+	k3d image import --cluster $(CLUSTER) $(IMAGES)
 
 stop: ## Para el clúster sin borrarlo (libera memoria en WSL)
 	k3d cluster stop $(CLUSTER)
