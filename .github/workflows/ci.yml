@@ -1,0 +1,82 @@
+---
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  K3D_VERSION: v5.9.0
+  KUBECTL_VERSION: v1.37.4
+  YAMLLINT_VERSION: 1.38.0
+  KUBECONFORM_VERSION: v0.8.0
+  GITLEAKS_VERSION: 8.30.1
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # gitleaks revisa todo el historial
+
+      - name: yamllint
+        run: |
+          python3 -m venv /tmp/yamllint
+          /tmp/yamllint/bin/pip install --quiet "yamllint==${YAMLLINT_VERSION}"
+          /tmp/yamllint/bin/yamllint --strict .
+
+      - name: kubeconform
+        run: |
+          base="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}"
+          curl -fsSL "${base}/kubeconform-linux-amd64.tar.gz" | tar -xz kubeconform
+          ./kubeconform -strict -summary -ignore-filename-pattern 'kustomization.yaml' k8s/
+
+      - name: gitleaks
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl -fsSL "${base}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks git --redact --verbose .
+
+  desplegar:
+    needs: validar
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instalar k3d y kubectl
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | TAG="${K3D_VERSION}" bash
+          curl -fsSLo kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+          sudo install -m 0755 kubectl /usr/local/bin/kubectl
+          k3d version
+          kubectl version --client
+
+      - name: Crear el clúster
+        run: make cluster
+
+      - name: Crear el Secret desde .env.example
+        run: make secret ENV_FILE=.env.example
+
+      - name: Desplegar
+        run: make deploy
+
+      - name: Probar los servicios
+        run: make test
+
+      - name: Estado del clúster si algo falla
+        if: failure()
+        run: |
+          kubectl get nodes,all,ingress,pvc -n mini-nortelog -o wide || true
+          kubectl get events -n mini-nortelog --sort-by=.lastTimestamp || true
+
+      - name: Borrar el clúster
+        if: always()
+        run: make destroy
