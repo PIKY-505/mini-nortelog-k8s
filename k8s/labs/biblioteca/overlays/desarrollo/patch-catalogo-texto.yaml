@@ -1,3 +1,4 @@
+---
 # Parche: añade el entorno al texto que responde el catálogo.
 apiVersion: apps/v1
 kind: Deployment
