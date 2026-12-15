@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - web-deployment.yaml
+  - web-service.yaml
+  - catalogo-deployment.yaml
+  - catalogo-service.yaml
+labels:
+  - pairs:
+      part-of: biblioteca
+    includeTemplates: true
