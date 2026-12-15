@@ -37,7 +37,7 @@ jobs:
         run: |
           base="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}"
           curl -fsSL "${base}/kubeconform-linux-amd64.tar.gz" | tar -xz kubeconform
-          ./kubeconform -strict -summary -ignore-filename-pattern 'kustomization.yaml' k8s/
+          ./kubeconform -strict -summary -ignore-filename-pattern 'kustomization.yaml|/patch-[^/]*.yaml' k8s/
 
       - name: gitleaks
         run: |

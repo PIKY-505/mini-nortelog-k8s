@@ -1,3 +1,4 @@
+---
 # Parche: el doble de memoria que la base (64Mi -> 128Mi).
 apiVersion: apps/v1
 kind: Deployment
